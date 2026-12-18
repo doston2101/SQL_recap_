@@ -335,14 +335,19 @@ order by avg_pirce desc
 --   - Takrorlanmaydigan buyurtmalar soni 20 dan ko‘p.
 --5. Umumiy sotuv summasi bo‘yicha kamayish tartibida sarala.
 --6. Faqat dastlabki 15 ta natijani chiqar.
-
-
-
-
-
-
-
-
+select oi.seller_id,
+    count(*) as count_nums,
+    count(distinct oi.product_id) as count_product_id,
+    count(distinct oi.order_id) as count_order_id,
+    sum(oi.price) as sum_price,
+    avg(oi.price) as avg_price
+from olist.order_items oi
+where oi.price > 100
+group by oi.seller_id
+having count(*) > 30
+	and count(distinct oi.order_id) > 20
+order by sum_price desc
+limit 1
 
 --10-topshiriq — Mijozlar buyurtmalari tahlili
 --Jadval: olist.orders
@@ -359,3 +364,19 @@ order by avg_pirce desc
 --   - Turli statuslar soni kamida 2 ta.
 --5. Buyurtmalar soni bo‘yicha kamayish tartibida sarala.
 --6. Faqat dastlabki 20 ta natijani chiqar.
+select o.customer_id,
+    count(*) as sum_count_nums,
+    count(distinct o.order_status) as count_order_status,
+    min(o.order_purchase_timestamp) as first_purchase_timestamp,
+    max(o.order_purchase_timestamp) as last_purchase_timestamp
+from olist.orders o
+where o.customer_id is not null
+group by o.customer_id
+having count(*) >= 3
+and count(distinct o.order_status) >= 2
+order by sum_count_nums desc
+limit 20
+
+
+
+
