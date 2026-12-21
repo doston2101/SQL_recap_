@@ -253,7 +253,3 @@ group by o.order_status
 having count(*) > 10000
 order by count_nums desc
 
-
-
-
-
