@@ -1,4 +1,4 @@
---_______________________left join_____________________________
+
 --
 --1-topshiriq. Buyurtmalar va mijozlar
 --
