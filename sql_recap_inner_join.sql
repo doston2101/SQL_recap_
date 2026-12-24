@@ -112,6 +112,188 @@ order by count(oi.order_item_id) desc
 
 
 
+--6-topshiriq. Mahsulot kategoriyalari tahlili
+--Jadvallar:
+--- olist.products
+--- olist.order_items
+--Vazifa:
+--1. Mahsulotlarni sotuv ma'lumotlari bilan birlashtir.
+--2. Har bir product_category_name bo‘yicha guruhla.
+--3. Sotilgan mahsulotlar sonini hisobla.
+--4. Umumiy sotuv summasini hisobla.
+--5. Faqat umumiy sotuv summasi 10 000 dan yuqori kategoriyalarni chiqar.
+--6. Natijani umumiy sotuv summasi bo‘yicha kamayish tartibida chiqar.
+
+select p.product_category_name,
+       count(oi.product_id),
+       sum(oi.price)
+from olist.products p
+inner join olist.order_items oi
+	on p.product_id = oi.product_id
+group by p.product_category_name
+having sum(oi.price) > 10000
+order by sum(oi.price) desc
+
+
+
+--7-topshiriq. Mijozlarning xarid statistikasi
+--Jadvallar:
+--- olist.customers
+--- olist.orders
+--- olist.order_items
+--Vazifa:
+--1. Uchta jadvalni birlashtir.
+--2. Har bir customer_id bo‘yicha guruhla.
+--3. Mijozning shahrini chiqar.
+--4. Buyurtmalar sonini hisobla.
+--5. Umumiy xarid summasini hisobla.
+--6. Faqat umumiy xarid summasi 500 dan yuqori mijozlarni chiqar.
+--7. Natijani xarid summasi bo‘yicha kamayish tartibida chiqar.
+
+select c.customer_id,
+       c.customer_city,
+       count(distinct o.order_id),
+       sum(oi.price)
+from olist.customers c
+inner join olist.orders o
+	on c.customer_id = o.customer_id
+inner join olist.order_items oi
+	on o.order_id = oi.order_id
+group by c.customer_id,
+         c.customer_city
+having sum(oi.price) > 500
+order by sum(oi.price) DESC
+
+
+--8-topshiriq. To‘lov turlari bo‘yicha tahlil
+--Jadvallar:
+--- olist.orders
+--- olist.order_payments
+--- olist.order_items
+--Vazifa:
+--1. Uchta jadvalni birlashtir.
+--2. Har bir payment_type bo‘yicha guruhla.
+--3. Buyurtmalar sonini hisobla.
+--4. Umumiy to‘lov qiymatini hisobla.
+--5. Umumiy mahsulot narxini hisobla.
+--6. Faqat umumiy to‘lov qiymati 50 000 dan yuqori to‘lov turlarini chiqar.
+--7. Natijani umumiy to‘lov qiymati bo‘yicha kamayish tartibida chiqar.
+
+select p.payment_type,
+       count(distinct o.order_id),
+       sum(p.payment_value),
+       sum(oi.price)
+from olist.orders o
+inner join olist.order_payments p
+	on o.order_id = p.order_id
+inner join olist.order_items oi
+	on o.order_id = oi.order_id
+group by p.payment_type
+having sum(p.payment_value) > 50000
+order by sum(p.payment_value) DESC
+
+
+
+--9-topshiriq. Sotuvchilar rentabelligi
+--Jadvallar:
+--- olist.sellers
+--- olist.order_items
+--- olist.orders
+--Vazifa:
+--1. Uchta jadvalni birlashtir.
+--2. Har bir seller_id bo‘yicha guruhla.
+--3. Sotuvchi shahrini chiqar.
+--4. Buyurtmalar sonini hisobla.
+--5. Sotilgan mahsulotlar sonini hisobla.
+--6. Umumiy mahsulot narxini hisobla.
+--7. O‘rtacha mahsulot narxini hisobla.
+--8. Faqat umumiy mahsulot narxi 5 000 dan yuqori sotuvchilarni chiqar.
+--9. Natijani umumiy mahsulot narxi bo‘yicha kamayish tartibida chiqar.
+
+select s.seller_id,
+       s.seller_city,
+       count(distinct o.order_id),
+       count(oi.order_item_id),
+       sum(oi.price),
+       avg(oi.price)
+from olist.sellers s
+inner join olist.order_items oi
+	on s.seller_id = oi.seller_id
+inner join olist.orders o
+	on oi.order_id = o.order_id
+group by s.seller_id,
+         s.seller_city
+having sum(oi.price) > 5000
+order by sum(oi.price) DESC
+
+
+--10-topshiriq. Buyurtmalar va to‘lovlar tahlili
+--Jadvallar:
+--- olist.orders
+--- olist.order_items
+--- olist.order_payments
+--- olist.customers
+--Vazifa:
+--1. To‘rtta jadvalni birlashtir.
+--2. Har bir customer_state bo‘yicha guruhla.
+--3. Buyurtmalar sonini hisobla.
+--4. Mahsulotlarning umumiy narxini hisobla.
+--5. Umumiy to‘lov qiymatini hisobla.
+--6. O‘rtacha to‘lov qiymatini hisobla.
+--7. Faqat umumiy to‘lov qiymati 100 000 dan yuqori hududlarni chiqar.
+--8. Natijani umumiy to‘lov qiymati bo‘yicha kamayish tartibida chiqar.
+
+select c.customer_state,
+       count(distinct o.order_id),
+       sum(oi.price),
+       sum(p.payment_value),
+       avg(p.payment_value)
+from olist.orders o
+inner join olist.customers c
+	on o.customer_id = c.customer_id
+inner join olist.order_items oi
+	on o.order_id = oi.order_id
+inner join olist.order_payments p
+	on o.order_id = p.order_id
+group by c.customer_state
+having sum(p.payment_value) > 100000
+order by sum(p.payment_value) desc
+
+
+
+
+--11-topshiriq. Kategoriyalar va hududlar tahlili
+--Jadvallar:
+--- olist.products
+--- olist.order_items
+--- olist.sellers
+--- olist.orders
+--Vazifa:
+--1. To‘rtta jadvalni birlashtir.
+--2. product_category_name va seller_state bo‘yicha guruhla.
+--3. Har bir kategoriya va hudud bo‘yicha sotilgan mahsulotlar sonini hisobla.
+--4. Umumiy sotuv summasini hisobla.
+--5. O‘rtacha mahsulot narxini hisobla.
+--6. Faqat sotuv summasi 1 000 dan yuqori guruhlarni chiqar.
+--7. Natijani sotuv summasi bo‘yicha kamayish tartibida chiqar.
+
+select p.product_category_name,
+       s.seller_state,
+       count(oi.order_item_id),
+       sum(oi.price),
+       avg(oi.price)
+from olist.products p
+inner join olist.order_items oi
+	on p.product_id = oi.product_id
+inner join olist.sellers s
+	on oi.seller_id = s.seller_id
+inner join olist.orders o
+	on oi.order_id = o.order_id
+group by p.product_category_name,
+         s.seller_state
+having sum(oi.price) > 1000
+order by sum(oi.price) desc
+
 
 
 
