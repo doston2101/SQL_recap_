@@ -571,6 +571,22 @@ group by c.customer_id
 --- order_id, order_status, product_id, price, payment_value, review_score ustunlarini chiqar.
 --- Mos kelmaydigan yozuvlar ham natijada qolishi kerak.
 --- Bir buyurtmada bir nechta mahsulot, to‘lov yoki baho bo‘lsa, yozuvlar soni qanday o‘zgarishini tahlil qil.
+
+select o.order_id ,
+    o.order_status ,
+    oi.product_id ,
+    oi.price ,
+    op.payment_value ,
+    r.review_score
+from olist.orders o 
+full outer join olist.order_items oi 
+    on o.order_id = oi.order_id 
+full outer join olist.order_payments op 
+    on o.order_id = op.order_id 
+full outer join olist.order_reviews r 
+    on o.order_id = r.order_id
+
+
 --29-topshiriq. Katta kombinatsion tahlil
 --
 --Jadvallar:
@@ -582,6 +598,16 @@ group by c.customer_id
 --- Sotuvchi hududlari, mahsulot kategoriyalari, buyurtma oylari va to‘lov turlarining barcha mumkin bo‘lgan kombinatsiyalarini chiqar.
 --- Har bir kombinatsiya faqat bir marta chiqsin.
 --- Yakuniy natijadagi yozuvlar sonini aniqlagin.
+
+select distinct s.seller_state ,
+    p.product_category_name ,
+    extract(month from o.order_purchase_timestamp) as order_month ,
+    op.payment_type
+from olist.sellers s 
+cross join olist.products p 
+cross join olist.orders o 
+cross join olist.order_payments op
+
 --30-topshiriq. Bir shaxsga tegishli bir nechta mijoz yozuvlari
 --
 --Jadval:
@@ -593,3 +619,15 @@ group by c.customer_id
 --- Har bir juftlikni chiqar.
 --- Bir xil juftlik ikki marta takrorlanmasin.
 --- Har bir customer_id bo‘yicha buyurtmalar sonini ham aniqlagin.
+
+select c.customer_unique_id ,
+    c.customer_id ,
+    c2.customer_id as customer_id_2 ,
+    count(distinct o.order_id) as count_orders
+from olist.customers c 
+join olist.customers c2 
+    on c.customer_unique_id = c2.customer_unique_id 
+    and c.customer_id < c2.customer_id 
+left join olist.orders o 
+    on c.customer_id = o.customer_id 
+group by c.customer_unique_id , c.customer_id , c2.customer_id
